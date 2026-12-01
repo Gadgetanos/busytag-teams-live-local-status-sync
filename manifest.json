@@ -1,0 +1,18 @@
+{
+  "id": "teams-local-status",
+  "name": "Teams Status (lokaal)",
+  "description": "Toont je Microsoft Teams-status op de Busy Tag door de lokale cache van de nieuwe Teams te lezen. Geen cloud, geen Microsoft Graph, geen goedkeuring nodig.",
+  "version": "2.1.0",
+  "author": "Gadgetanos",
+  "hasInteractiveMode": true,
+  "iconBackgroundColor": "#FFFFFF",
+  "supportedPlatforms": ["windows"],
+  "fileAccess": [
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/ecs_request_param.json", "purpose": "Je eigen Teams-gebruikers-ID bepalen" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/lockfile", "purpose": "Controleren of Teams draait" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage", "purpose": "Teams-cache doorzoeken naar je eigen status" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage/*", "purpose": "Teams-cache doorzoeken naar je eigen status" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage/*/*", "purpose": "Teams-cache doorzoeken naar je eigen status" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage/*/*/*", "purpose": "Je Teams-status lezen uit de lokale Teams-cache" }
+  ]
+}

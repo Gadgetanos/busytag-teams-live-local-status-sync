@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams Status (lokaal)</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #1e1e1e; color: #ddd; }
+        .stage { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+        .card { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 360px; width: 100%; }
+        h1 { margin: 0; font-size: 20px; font-weight: 600; }
+        canvas { border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.4); }
+        .status { text-align: center; font-size: 12px; color: #999; min-height: 1em; word-break: break-word; }
+        .status.is-error { color: #ff6b6b; }
+    </style>
+    <script src="../pluginlibrary.js"></script>
+    <script>
+        // Fallback als de host de gedeelde bibliotheek niet naast eigen plugins plaatst.
+        if (!window.busyTagPlugin) { document.write('<script src="pluginlibrary.js"><\/script>'); }
+    </script>
+</head>
+<body>
+    <div class="stage">
+        <div class="card">
+            <h1>Teams Status (lokaal)</h1>
+            <canvas id="statusCanvas" width="240" height="280"></canvas>
+            <div class="status" id="status">Laden…</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let config = loadConfiguration();
+        let current = null;      // laatst gelezen status
+        let lastPushedKey = null;
+        let timer = null;
+        let isActive = false;
+        let busy = false;
+        let busySince = 0;
+        let lastOk = 0;
+        let watchdog = null;
+
+        function setStatus(text, isError) {
+            const el = document.getElementById('status');
+            el.textContent = text || '';
+            el.classList.toggle('is-error', !!isError);
+        }
+
+        function render() {
+            renderToCanvas(document.getElementById('statusCanvas'), current, config);
+        }
+
+        function pushToDevice(force) {
+            if (!isActive) return;
+            const key = (current ? current.category + '|' + current.label : 'none') + '|' + JSON.stringify(config);
+            if (!force && key === lastPushedKey) return;
+            try {
+                busyTagPlugin.setImage(canvasToBase64Png(document.getElementById('statusCanvas')));
+                const led = ledColorFor(current, config);
+                if (led) busyTagPlugin.setLedColor(led, 127);
+                lastPushedKey = key;
+            } catch (e) {
+                busyTagPlugin.log('Fout bij versturen naar device: ' + (e && e.message ? e.message : e));
+            }
+        }
+
+        async function refreshOnce() {
+            // Vangnet: een eerdere ronde die >30s 'busy' is, telt als vastgelopen.
+            if (busy && Date.now() - busySince < 30000) return;
+            busy = true;
+            busySince = Date.now();
+            try {
+                current = await readTeamsStatus(config);
+                setStatus(current.label + ' (' + current.raw + ') — ' + new Date().toLocaleTimeString());
+            } catch (err) {
+                const msg = err && err.message ? err.message : String(err);
+                busyTagPlugin.log('Teams-status lezen mislukt: ' + msg);
+                setStatus(msg, true);
+                // Laatste bekende status laten staan; niets naar device sturen bij fout.
+                busy = false;
+                return;
+            }
+            busy = false;
+            lastOk = Date.now();
+            render();
+            pushToDevice(false);
+        }
+
+        function startPolling() {
+            stopPolling();
+            refreshOnce();
+            timer = setInterval(refreshOnce, config.refreshIntervalSeconds * 1000);
+            // Watchdog: als er lang geen geslaagde ronde was, polling volledig herstarten
+            // (bijv. na slaapstand of als de WebView timers heeft bevroren).
+            watchdog = setInterval(function () {
+                if (isActive && lastOk && Date.now() - lastOk > 120000) {
+                    busyTagPlugin.log('Watchdog: geen update sinds ' + new Date(lastOk).toLocaleTimeString() + ', herstart polling.');
+                    busy = false;
+                    lastOk = Date.now();
+                    _entryPath = null;
+                    startPolling();
+                }
+            }, 30000);
+        }
+
+        function stopPolling() {
+            if (timer) { clearInterval(timer); timer = null; }
+            if (watchdog) { clearInterval(watchdog); watchdog = null; }
+        }
+
+        // Na slaapstand / weer zichtbaar worden direct verversen.
+        document.addEventListener('visibilitychange', function () { if (isActive && !document.hidden) refreshOnce(); });
+        window.addEventListener('focus', function () { if (isActive) refreshOnce(); });
+
+        window.addEventListener('busytag:initialized', function (event) {
+            if (event.detail) config = loadConfiguration(event.detail);
+            render();
+        });
+
+        window.addEventListener('busytag:activated', function () {
+            isActive = true;
+            lastPushedKey = null; // bij (her)activeren altijd opnieuw tonen
+            render();
+            pushToDevice(true);
+            startPolling();
+        });
+
+        window.addEventListener('busytag:deactivated', function () {
+            isActive = false;
+            stopPolling();
+        });
+
+        window.addEventListener('busytag:configUpdated', function (event) {
+            if (!event.detail) return;
+            const newConfig = loadConfiguration(event.detail);
+            const intervalChanged = newConfig.refreshIntervalSeconds !== config.refreshIntervalSeconds;
+            config = newConfig;
+            render();
+            pushToDevice(true);
+            if (intervalChanged && isActive) startPolling();
+        });
+    </script>
+</body>
+</html>
