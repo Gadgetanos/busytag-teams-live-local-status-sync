@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teams Status (lokaal)</title>
+    <title>Teams Status (local)</title>
     <style>
         body { margin: 0; font-family: Arial, sans-serif; background: #1e1e1e; color: #ddd; }
         .stage { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
@@ -15,23 +15,23 @@
     </style>
     <script src="../pluginlibrary.js"></script>
     <script>
-        // Fallback als de host de gedeelde bibliotheek niet naast eigen plugins plaatst.
+        // Fallback in case the host does not place the shared library next to custom plugins.
         if (!window.busyTagPlugin) { document.write('<script src="pluginlibrary.js"><\/script>'); }
     </script>
 </head>
 <body>
     <div class="stage">
         <div class="card">
-            <h1>Teams Status (lokaal)</h1>
+            <h1>Teams Status (local)</h1>
             <canvas id="statusCanvas" width="240" height="280"></canvas>
-            <div class="status" id="status">Laden…</div>
+            <div class="status" id="status">Loading…</div>
         </div>
     </div>
 
     <script src="script.js"></script>
     <script>
         let config = loadConfiguration();
-        let current = null;      // laatst gelezen status
+        let current = null;      // last status read
         let lastPushedKey = null;
         let timer = null;
         let isActive = false;
@@ -60,12 +60,12 @@
                 if (led) busyTagPlugin.setLedColor(led, 127);
                 lastPushedKey = key;
             } catch (e) {
-                busyTagPlugin.log('Fout bij versturen naar device: ' + (e && e.message ? e.message : e));
+                busyTagPlugin.log('Error sending to device: ' + (e && e.message ? e.message : e));
             }
         }
 
         async function refreshOnce() {
-            // Vangnet: een eerdere ronde die >30s 'busy' is, telt als vastgelopen.
+            // Safety net: a previous round that has been 'busy' for >30s is considered stuck.
             if (busy && Date.now() - busySince < 30000) return;
             busy = true;
             busySince = Date.now();
@@ -74,9 +74,9 @@
                 setStatus(current.label + ' (' + current.raw + ') — ' + new Date().toLocaleTimeString());
             } catch (err) {
                 const msg = err && err.message ? err.message : String(err);
-                busyTagPlugin.log('Teams-status lezen mislukt: ' + msg);
+                busyTagPlugin.log('Failed to read Teams status: ' + msg);
                 setStatus(msg, true);
-                // Laatste bekende status laten staan; niets naar device sturen bij fout.
+                // Keep the last known status; do not send anything to the device on error.
                 busy = false;
                 return;
             }
@@ -90,11 +90,11 @@
             stopPolling();
             refreshOnce();
             timer = setInterval(refreshOnce, config.refreshIntervalSeconds * 1000);
-            // Watchdog: als er lang geen geslaagde ronde was, polling volledig herstarten
-            // (bijv. na slaapstand of als de WebView timers heeft bevroren).
+            // Watchdog: if there has been no successful round for a while, fully restart polling
+            // (e.g. after sleep, or when the WebView has frozen its timers).
             watchdog = setInterval(function () {
                 if (isActive && lastOk && Date.now() - lastOk > 120000) {
-                    busyTagPlugin.log('Watchdog: geen update sinds ' + new Date(lastOk).toLocaleTimeString() + ', herstart polling.');
+                    busyTagPlugin.log('Watchdog: no update since ' + new Date(lastOk).toLocaleTimeString() + ', restarting polling.');
                     busy = false;
                     lastOk = Date.now();
                     _entryPath = null;
@@ -108,7 +108,7 @@
             if (watchdog) { clearInterval(watchdog); watchdog = null; }
         }
 
-        // Na slaapstand / weer zichtbaar worden direct verversen.
+        // Refresh immediately after sleep / when becoming visible again.
         document.addEventListener('visibilitychange', function () { if (isActive && !document.hidden) refreshOnce(); });
         window.addEventListener('focus', function () { if (isActive) refreshOnce(); });
 
@@ -119,7 +119,7 @@
 
         window.addEventListener('busytag:activated', function () {
             isActive = true;
-            lastPushedKey = null; // bij (her)activeren altijd opnieuw tonen
+            lastPushedKey = null; // always redraw on (re)activation
             render();
             pushToDevice(true);
             startPolling();

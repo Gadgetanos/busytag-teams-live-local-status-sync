@@ -23,7 +23,7 @@ Everything stays local; nothing is sent to the internet.
 
 1. Zip this folder (all files in the root of the zip).
 2. Busy Tag app → Plugins → **Install from zip**.
-3. Enable **Teams Status (lokaal)** and adjust the colors if you like.
+3. Enable **Teams Status (local)** and adjust the colors if you like.
 
 The plugin starts automatically with the Busy Tag app, also after a Windows restart.
 

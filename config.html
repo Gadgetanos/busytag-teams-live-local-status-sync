@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teams Status (lokaal) - instellingen</title>
+    <title>Teams Status (local) - settings</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background-color: #f5f5f5; color: #222; }
         h1 { font-size: 18px; margin: 0 0 8px; }
@@ -21,7 +21,7 @@
         button { padding: 6px 10px; font-size: 12px; border: 1px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; align-self: flex-start; }
     </style>
     <script>
-        // Normaal injecteert de host busyTagPlugin; zo niet, laad de meegeleverde kopie.
+        // Normally the host injects busyTagPlugin; if not, load the bundled copy.
         if (!window.busyTagPlugin) { document.write('<script src="../pluginlibrary.js"><\/script>'); }
     </script>
     <script>
@@ -29,53 +29,53 @@
     </script>
 </head>
 <body>
-    <h1>Teams Status (lokaal)</h1>
-    <p class="intro">Leest je status rechtstreeks uit de lokale cache van de nieuwe Teams. Geen hulpprogramma,
-        geen Microsoft Graph, geen cloud.
-        Er gaat niets naar Microsoft of de Busy Tag-cloud.</p>
+    <h1>Teams Status (local)</h1>
+    <p class="intro">Reads your status directly from the local cache of the new Teams client. No helper app,
+        no Microsoft Graph, no cloud.
+        Nothing is sent to Microsoft or the Busy Tag cloud.</p>
 
     <div class="config-form">
-        <div class="diag" id="diag">Teams-logs controleren…</div>
-        <button type="button" id="recheck">Opnieuw controleren</button>
+        <div class="diag" id="diag">Checking Teams status…</div>
+        <button type="button" id="recheck">Check again</button>
 
         <div class="form-group">
-            <label for="refreshIntervalSeconds">Controleren elke</label>
+            <label for="refreshIntervalSeconds">Check every</label>
             <select id="refreshIntervalSeconds">
-                <option value="3">3 seconden</option>
-                <option value="5">5 seconden</option>
-                <option value="10">10 seconden</option>
-                <option value="30">30 seconden</option>
+                <option value="3">3 seconds</option>
+                <option value="5">5 seconds</option>
+                <option value="10">10 seconds</option>
+                <option value="30">30 seconds</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label for="ledMode">LED-rand</label>
+            <label for="ledMode">LED ring</label>
             <select id="ledMode">
-                <option value="on">Aan (statuskleur)</option>
-                <option value="off">Uit</option>
+                <option value="on">On (status color)</option>
+                <option value="off">Off</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label for="showText">Tekst op scherm</label>
+            <label for="showText">Text on screen</label>
             <select id="showText">
-                <option value="on">Aan</option>
-                <option value="off">Uit (alleen kleur)</option>
+                <option value="on">On</option>
+                <option value="off">Off (color only)</option>
             </select>
         </div>
 
         <div class="color-group">
-            <div class="form-group"><label for="colorAvailable">Beschikbaar</label><input type="color" id="colorAvailable"></div>
-            <div class="form-group"><label for="colorBusy">Bezet</label><input type="color" id="colorBusy"></div>
-            <div class="form-group"><label for="colorDnd">Niet storen</label><input type="color" id="colorDnd"></div>
-            <div class="form-group"><label for="colorAway">Afwezig</label><input type="color" id="colorAway"></div>
+            <div class="form-group"><label for="colorAvailable">Available</label><input type="color" id="colorAvailable"></div>
+            <div class="form-group"><label for="colorBusy">Busy</label><input type="color" id="colorBusy"></div>
+            <div class="form-group"><label for="colorDnd">Do not disturb</label><input type="color" id="colorDnd"></div>
+            <div class="form-group"><label for="colorAway">Away</label><input type="color" id="colorAway"></div>
             <div class="form-group"><label for="colorOffline">Offline</label><input type="color" id="colorOffline"></div>
-            <div class="form-group"><label for="colorOof">Buiten kantoor</label><input type="color" id="colorOof"></div>
+            <div class="form-group"><label for="colorOof">Out of office</label><input type="color" id="colorOof"></div>
         </div>
 
-        <p class="footnote">Werkt met de nieuwe Teams (MSTeams) op Windows. Statuswijzigingen
-            komen binnen enkele seconden door. Zet deze integratie als enige in de playlist
-            als het lampje permanent je status moet tonen.</p>
+        <p class="footnote">Works with the new Teams (MSTeams) on Windows. Status changes
+            show up within a few seconds. Make this the only integration in the playlist
+            if the light should show your status permanently.</p>
     </div>
 
     <script src="script.js"></script>
@@ -100,13 +100,13 @@
         previewCanvas.height = 280;
 
         function refreshPreview() {
-            const sample = detected || { category: 'busy', label: 'Bezet', raw: 'Busy' };
+            const sample = detected || { category: 'busy', label: 'Busy', raw: 'Busy' };
             renderToCanvas(previewCanvas, sample, config);
             try {
                 busyTagPlugin.updatePreview(canvasToBase64Png(previewCanvas));
                 const led = ledColorFor(sample, config);
                 if (led) busyTagPlugin.setLedPreview(led, 127);
-            } catch (e) { /* host nog niet klaar */ }
+            } catch (e) { /* host not ready yet */ }
         }
 
         function persistFromForm() {
@@ -118,13 +118,13 @@
         async function runDiagnostics() {
             const el = document.getElementById('diag');
             el.className = 'diag';
-            el.textContent = 'Teams-logs controleren…';
+            el.textContent = 'Checking Teams status…';
             try {
                 detected = await readTeamsStatus(config);
                 el.className = 'diag ok';
-                el.innerHTML = '✔ Teams-status gevonden<br>' +
-                    'Huidige status: <b>' + detected.label + '</b> (Teams: ' + detected.raw + ')<br>' +
-                    '<small>bron: ' + detected.source + (detected.userId ? ' — gebruiker ' + detected.userId : '') + '</small>';
+                el.innerHTML = '✔ Teams status found<br>' +
+                    'Current status: <b>' + detected.label + '</b> (Teams: ' + detected.raw + ')<br>' +
+                    '<small>source: ' + detected.source + (detected.userId ? ' — user ' + detected.userId : '') + '</small>';
             } catch (err) {
                 detected = null;
                 el.className = 'diag err';
@@ -140,7 +140,7 @@
             runDiagnostics();
         });
 
-        // Host vraagt de actuele formulierwaarden op bij opslaan.
+        // The host requests the current form values when saving.
         window.addEventListener('busytag:configRequested', function () {
             persistFromForm();
         });

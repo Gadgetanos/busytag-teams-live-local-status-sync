@@ -1,18 +1,18 @@
 {
   "id": "teams-local-status",
-  "name": "Teams Status (lokaal)",
-  "description": "Toont je Microsoft Teams-status op de Busy Tag door de lokale cache van de nieuwe Teams te lezen. Geen cloud, geen Microsoft Graph, geen goedkeuring nodig.",
-  "version": "2.1.0",
+  "name": "Teams Status (local)",
+  "description": "Shows your Microsoft Teams presence on the Busy Tag by reading the local cache of the new Teams client. No cloud, no Microsoft Graph, no admin consent needed.",
+  "version": "2.2.0",
   "author": "Gadgetanos",
   "hasInteractiveMode": true,
   "iconBackgroundColor": "#FFFFFF",
   "supportedPlatforms": ["windows"],
   "fileAccess": [
-    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/ecs_request_param.json", "purpose": "Je eigen Teams-gebruikers-ID bepalen" },
-    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/lockfile", "purpose": "Controleren of Teams draait" },
-    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage", "purpose": "Teams-cache doorzoeken naar je eigen status" },
-    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage/*", "purpose": "Teams-cache doorzoeken naar je eigen status" },
-    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage/*/*", "purpose": "Teams-cache doorzoeken naar je eigen status" },
-    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage/*/*/*", "purpose": "Je Teams-status lezen uit de lokale Teams-cache" }
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/ecs_request_param.json", "purpose": "Determine your own Teams user ID" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/lockfile", "purpose": "Check whether Teams is running" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage", "purpose": "Search the Teams cache for your own status" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage/*", "purpose": "Search the Teams cache for your own status" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage/*/*", "purpose": "Search the Teams cache for your own status" },
+    { "pattern": "%LOCALAPPDATA%/Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView/WV2Profile_tfw/Service Worker/CacheStorage/*/*/*", "purpose": "Read your Teams status from the local Teams cache" }
   ]
 }
