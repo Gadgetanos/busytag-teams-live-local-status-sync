@@ -40,9 +40,11 @@ The plugin starts automatically with the Busy Tag app, also after a Windows rest
 - The cache format is undocumented and may change with a Teams update.
 - Check whether your organization's policy allows this kind of integration.
 
-## About this project
+## About
 
-A vibecoded side project, built together with [Claude Code](https://claude.com/claude-code).
+Teams Status (local) is a small Busy Tag plugin that mirrors your Microsoft Teams presence on your Busy Tag, read straight from the local cache of the new Teams client. No Microsoft Graph, no app registration, no admin consent, and nothing leaves your machine.
+
+It was made with [Claude](https://claude.com/claude-code) (Anthropic's Claude Code) as a vibecoded side project, and it is fully open source: all of the plugin's code is MIT-licensed, so feel free to read it, fork it and improve it.
 
 ## License
 
