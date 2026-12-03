@@ -52,4 +52,8 @@ MIT, see [LICENSE](LICENSE). Exception: `pluginlibrary.js` is Busy Tag's plugin 
 
 ## Disclaimer
 
-Not an official Microsoft or Busy Tag product.
+This is an unofficial personal side project. It is not affiliated with, endorsed by or supported by Microsoft or Busy Tag.
+
+The plugin is provided "as is", without warranty of any kind (see the [MIT license](LICENSE)). **You use it entirely at your own risk.** The author accepts no responsibility or liability for any damage, data loss, security vulnerabilities (including CVEs in this code, in Busy Tag or in Microsoft Teams), policy violations or other consequences of using it.
+
+It is your own responsibility to review the code before installing it, to keep your software up to date, and to check whether your organization's policies allow this kind of integration.
